@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Loan EMI Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2044 0%, #1a3a6e 50%, #0f2044 100%);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      color: #1a2a4a;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #a8c4e8;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 660px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1a3a6e;
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8f0fb;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #445;
+      margin-bottom: 8px;
+    }
+
+    .field label span {
+      color: #1a6ed8;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: #1a6ed8;
+      cursor: pointer;
+      height: 4px;
+      margin-bottom: 6px;
+    }
+
+    .field input[type="number"] {
+      width: 100%;
+      border: 1.5px solid #c8d8f0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      color: #1a2a4a;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input[type="number"]:focus { border-color: #1a6ed8; }
+
+    /* Results card */
+    .emi-highlight {
+      background: linear-gradient(135deg, #1a3a6e, #1a6ed8);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+    .emi-highlight .label { font-size: 0.85rem; opacity: 0.85; margin-bottom: 4px; }
+    .emi-highlight .amount { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f4fb;
+      font-size: 0.9rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .s-label { color: #667; }
+    .summary-row .s-val { font-weight: 700; color: #1a2a4a; }
+    .summary-row .s-val.interest { color: #e05a2b; }
+    .summary-row .s-val.total { color: #1a6ed8; }
+
+    /* Chart */
+    .chart-wrap {
+      grid-column: 1 / -1;
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .chart-wrap h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1a3a6e;
+      margin-bottom: 18px;
+      align-self: flex-start;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8f0fb;
+      width: 100%;
+    }
+    .chart-inner {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    canvas#pieChart { display: block; }
+    .legend { display: flex; flex-direction: column; gap: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Amortization table */
+    .table-wrap {
+      grid-column: 1 / -1;
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .table-wrap h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1a3a6e;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8f0fb;
+    }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    thead tr { background: #1a3a6e; color: #fff; }
+    thead th { padding: 10px 14px; text-align: right; font-weight: 600; white-space: nowrap; }
+    thead th:first-child { text-align: center; }
+    tbody tr:nth-child(even) { background: #f4f8ff; }
+    tbody td { padding: 9px 14px; text-align: right; color: #334; }
+    tbody td:first-child { text-align: center; font-weight: 600; color: #1a3a6e; }
+  </style>
+</head>
+<body>
+
+  <h1>Home Loan EMI Calculator</h1>
+  <p class="subtitle">Plan your home loan repayment with ease</p>
+
+  <div class="container">
+
+    <!-- Inputs -->
+    <div class="card">
+      <h2>Loan Details</h2>
+
+      <div class="field">
+        <label>Loan Amount <span id="lbl-principal">₹50,00,000</span></label>
+        <input type="range" id="sl-principal" min="100000" max="10000000" step="50000" value="5000000" />
+        <input type="number" id="in-principal" min="100000" max="10000000" step="50000" value="5000000" />
+      </div>
+
+      <div class="field">
+        <label>Annual Interest Rate <span id="lbl-rate">8.5%</span></label>
+        <input type="range" id="sl-rate" min="1" max="20" step="0.1" value="8.5" />
+        <input type="number" id="in-rate" min="1" max="20" step="0.1" value="8.5" />
+      </div>
+
+      <div class="field">
+        <label>Loan Tenure <span id="lbl-tenure">20 Years</span></label>
+        <input type="range" id="sl-tenure" min="1" max="30" step="1" value="20" />
+        <input type="number" id="in-tenure" min="1" max="30" step="1" value="20" />
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <h2>EMI Breakdown</h2>
+      <div class="emi-highlight">
+        <div class="label">Monthly EMI</div>
+        <div class="amount" id="res-emi">₹0</div>
+      </div>
+      <div class="summary-row">
+        <span class="s-label">Principal Amount</span>
+        <span class="s-val" id="res-principal">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-label">Total Interest Payable</span>
+        <span class="s-val interest" id="res-interest">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-label">Total Payment</span>
+        <span class="s-val total" id="res-total">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span class="s-label">Loan Tenure</span>
+        <span class="s-val" id="res-tenure">0 months</span>
+      </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="chart-wrap">
+      <h2>Principal vs Interest</h2>
+      <div class="chart-inner">
+        <canvas id="pieChart" width="180" height="180"></canvas>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#1a6ed8;"></div>
+            <div>
+              <div style="font-weight:700;color:#1a3a6e;">Principal Amount</div>
+              <div id="leg-principal" style="color:#667;font-size:0.83rem;">₹0 (0%)</div>
+            </div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#e05a2b;"></div>
+            <div>
+              <div style="font-weight:700;color:#1a3a6e;">Interest Amount</div>
+              <div id="leg-interest" style="color:#667;font-size:0.83rem;">₹0 (0%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amortization Table -->
+    <div class="table-wrap">
+      <h2>Year-wise Amortization Schedule</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Opening Balance</th>
+              <th>Principal Paid</th>
+              <th>Interest Paid</th>
+              <th>Total Paid</th>
+              <th>Closing Balance</th>
+            </tr>
+          </thead>
+          <tbody id="amort-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    const pct = (n, t) => t > 0 ? ((n / t) * 100).toFixed(1) + '%' : '0%';
+
+    function calcEMI(P, annualRate, years) {
+      const r = annualRate / 12 / 100;
+      const n = years * 12;
+      if (r === 0) return { emi: P / n, n };
+      const emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+      return { emi, n };
+    }
+
+    function buildAmortization(P, annualRate, years) {
+      const r = annualRate / 12 / 100;
+      const { emi, n } = calcEMI(P, annualRate, years);
+      let balance = P;
+      const yearData = [];
+      for (let y = 1; y <= years; y++) {
+        const openBal = balance;
+        let yearPrincipal = 0, yearInterest = 0;
+        const months = (y === years) ? n - (y - 1) * 12 : 12;
+        for (let m = 0; m < months; m++) {
+          if (balance <= 0) break;
+          const intPart = balance * r;
+          let prinPart = emi - intPart;
+          if (prinPart > balance) prinPart = balance;
+          yearInterest += intPart;
+          yearPrincipal += prinPart;
+          balance -= prinPart;
+          if (balance < 0.01) balance = 0;
+        }
+        yearData.push({ year: y, openBal, yearPrincipal, yearInterest, closeBal: balance });
+      }
+      return { emi, yearData };
+    }
+
+    function drawPie(principal, interest) {
+      const canvas = document.getElementById('pieChart');
+      const ctx = canvas.getContext('2d');
+      const cx = 90, cy = 90, r = 80;
+      const total = principal + interest;
+      ctx.clearRect(0, 0, 180, 180);
+      if (total === 0) return;
+      const prinAngle = (principal / total) * 2 * Math.PI;
+      // Principal slice
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + prinAngle);
+      ctx.closePath();
+      ctx.fillStyle = '#1a6ed8';
+      ctx.fill();
+      // Interest slice
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, -Math.PI / 2 + prinAngle, -Math.PI / 2 + 2 * Math.PI);
+      ctx.closePath();
+      ctx.fillStyle = '#e05a2b';
+      ctx.fill();
+      // Inner circle (donut)
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    function update() {
+      const P = parseFloat(document.getElementById('in-principal').value) || 0;
+      const rate = parseFloat(document.getElementById('in-rate').value) || 0;
+      const years = parseInt(document.getElementById('in-tenure').value) || 0;
+
+      // Labels
+      document.getElementById('lbl-principal').textContent = fmt(P);
+      document.getElementById('lbl-rate').textContent = rate + '%';
+      document.getElementById('lbl-tenure').textContent = years + (years === 1 ? ' Year' : ' Years');
+
+      if (P <= 0 || rate <= 0 || years <= 0) return;
+
+      const { emi, yearData } = buildAmortization(P, rate, years);
+      const totalPaid = emi * years * 12;
+      const totalInterest = totalPaid - P;
+
+      // Summary
+      document.getElementById('res-emi').textContent = fmt(emi);
+      document.getElementById('res-principal').textContent = fmt(P);
+      document.getElementById('res-interest').textContent = fmt(totalInterest);
+      document.getElementById('res-total').textContent = fmt(totalPaid);
+      document.getElementById('res-tenure').textContent = (years * 12) + ' months';
+
+      // Chart
+      drawPie(P, totalInterest);
+      document.getElementById('leg-principal').textContent = fmt(P) + ' (' + pct(P, totalPaid) + ')';
+      document.getElementById('leg-interest').textContent = fmt(totalInterest) + ' (' + pct(totalInterest, totalPaid) + ')';
+
+      // Table
+      const tbody = document.getElementById('amort-body');
+      tbody.innerHTML = '';
+      yearData.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.year}</td>
+          <td>${fmt(row.openBal)}</td>
+          <td>${fmt(row.yearPrincipal)}</td>
+          <td>${fmt(row.yearInterest)}</td>
+          <td>${fmt(row.yearPrincipal + row.yearInterest)}</td>
+          <td>${fmt(row.closeBal)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Sync sliders & number inputs
+    function bindPair(sliderId, inputId) {
+      const slider = document.getElementById(sliderId);
+      const input = document.getElementById(inputId);
+      slider.addEventListener('input', () => { input.value = slider.value; update(); });
+      input.addEventListener('input', () => { slider.value = input.value; update(); });
+    }
+
+    bindPair('sl-principal', 'in-principal');
+    bindPair('sl-rate', 'in-rate');
+    bindPair('sl-tenure', 'in-tenure');
+
+    // Initial render
+    update();
+  </script>
+</body>
+</html>
