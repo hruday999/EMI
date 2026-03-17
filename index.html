@@ -3,412 +3,1756 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Home Loan EMI Calculator</title>
+  <title>LoanCalc — EMI Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --blue:    #3b82f6;
+      --blue-d:  #1d4ed8;
+      --indigo:  #6366f1;
+      --green:   #10b981;
+      --green-d: #059669;
+      --orange:  #f97316;
+      --orange-d:#ea580c;
+      --dark:    #0f172a;
+      --text:    #1e293b;
+      --muted:   #64748b;
+      --border:  #e2e8f0;
+      --bg:      #f8fafc;
+      --white:   #ffffff;
+      --radius:  16px;
+      --shadow:  0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: linear-gradient(135deg, #0f2044 0%, #1a3a6e 50%, #0f2044 100%);
-      min-height: 100vh;
-      padding: 24px 16px 48px;
-      color: #1a2a4a;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--white);
+      -webkit-font-smoothing: antialiased;
     }
 
-    h1 {
-      text-align: center;
-      color: #fff;
-      font-size: 1.9rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      letter-spacing: 0.5px;
+    /* ═══════════════════════════════════════
+       NAV
+    ═══════════════════════════════════════ */
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(226,232,240,0.8);
     }
-    .subtitle {
-      text-align: center;
-      color: #a8c4e8;
-      font-size: 0.95rem;
-      margin-bottom: 28px;
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto;
+      padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 66px;
     }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 660px) {
-      .container { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #1a3a6e;
-      margin-bottom: 22px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #e8f0fb;
-    }
-
-    .field { margin-bottom: 20px; }
-
-    .field label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #445;
-      margin-bottom: 8px;
-    }
-
-    .field label span {
-      color: #1a6ed8;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .field input[type="range"] {
-      width: 100%;
-      accent-color: #1a6ed8;
-      cursor: pointer;
-      height: 4px;
-      margin-bottom: 6px;
-    }
-
-    .field input[type="number"] {
-      width: 100%;
-      border: 1.5px solid #c8d8f0;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.95rem;
-      color: #1a2a4a;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .field input[type="number"]:focus { border-color: #1a6ed8; }
-
-    /* Results card */
-    .emi-highlight {
-      background: linear-gradient(135deg, #1a3a6e, #1a6ed8);
+    .nav-logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .logo-mark {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--blue-d) 0%, var(--indigo) 100%);
       border-radius: 12px;
-      padding: 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+    }
+    .logo-mark svg { width: 20px; height: 20px; fill: #fff; }
+    .logo-name { font-size: 1.18rem; font-weight: 800; color: var(--dark); letter-spacing: -0.3px; }
+    .logo-name span { color: var(--blue); }
+
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--blue); }
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: #fff; padding: 9px 22px; border-radius: 10px;
+      font-size: 0.855rem; font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(99,102,241,0.3);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .nav-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ═══════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════ */
+    .hero {
+      background: linear-gradient(150deg, #020617 0%, #0f172a 40%, #1e1b4b 75%, #0f172a 100%);
+      padding: 88px 24px 120px;
       text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated gradient orbs */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: orb-drift 8s ease-in-out infinite alternate;
+    }
+    .hero-orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #6366f1, transparent); top: -150px; left: -80px; animation-duration: 9s; }
+    .hero-orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #3b82f6, transparent); bottom: -100px; right: -60px; animation-duration: 11s; animation-delay: -3s; }
+    .hero-orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, #8b5cf6, transparent); top: 30%; left: 60%; animation-duration: 7s; animation-delay: -1s; opacity: 0.25; }
+    @keyframes orb-drift { from { transform: translate(0,0) scale(1); } to { transform: translate(30px,20px) scale(1.08); } }
+
+    /* Grid dot texture */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .hero-inner { max-width: 680px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #a5b4fc;
+      font-size: 0.775rem; font-weight: 600;
+      padding: 7px 16px; border-radius: 999px;
+      margin-bottom: 28px; letter-spacing: 0.4px;
+      backdrop-filter: blur(6px);
+    }
+    .hero-badge svg { width: 13px; height: 13px; fill: #fbbf24; }
+    .hero-badge .dot-pulse {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 0 rgba(74,222,128,0.5);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); } 50% { box-shadow: 0 0 0 6px rgba(74,222,128,0); } }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.12;
+      letter-spacing: -1.5px;
       margin-bottom: 20px;
+    }
+    .hero h1 .line2 {
+      background: linear-gradient(90deg, #818cf8, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero > .hero-inner > p {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.75;
+      max-width: 500px;
+      margin: 0 auto 44px;
+    }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .hero-stat {
+      flex: 1; padding: 20px 16px; text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    .hero-stat:last-child { border-right: none; }
+    .hs-num   { font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .hs-label { font-size: 0.72rem; color: rgba(255,255,255,0.38); margin-top: 4px; font-weight: 500; }
+
+    /* ═══════════════════════════════════════
+       LOAN TYPE PICKER
+    ═══════════════════════════════════════ */
+    .section { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+    .loan-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: -52px;
+      margin-bottom: 60px;
+      position: relative;
+      z-index: 10;
+    }
+    @media (max-width: 660px) { .loan-picker { grid-template-columns: 1fr; margin-top: -24px; } }
+
+    .loan-type-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .loan-type-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      transition: opacity 0.2s;
+      opacity: 0;
+    }
+    .loan-type-card[data-type="home"]::after     { background: linear-gradient(90deg, var(--blue-d), var(--indigo)); }
+    .loan-type-card[data-type="personal"]::after { background: linear-gradient(90deg, var(--green-d), #0d9488); }
+    .loan-type-card[data-type="vehicle"]::after  { background: linear-gradient(90deg, var(--orange-d), #d97706); }
+
+    .loan-type-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
+    .loan-type-card.active { transform: translateY(-4px); }
+    .loan-type-card.active::after { opacity: 1; }
+
+    .loan-type-card[data-type="home"].active     { border-color: #bfdbfe; box-shadow: 0 0 0 4px rgba(59,130,246,0.1), 0 16px 40px rgba(0,0,0,0.1); }
+    .loan-type-card[data-type="personal"].active { border-color: #a7f3d0; box-shadow: 0 0 0 4px rgba(16,185,129,0.1), 0 16px 40px rgba(0,0,0,0.1); }
+    .loan-type-card[data-type="vehicle"].active  { border-color: #fed7aa; box-shadow: 0 0 0 4px rgba(249,115,22,0.1), 0 16px 40px rgba(0,0,0,0.1); }
+
+    .ltc-icon {
+      width: 54px; height: 54px; border-radius: 15px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+    .ltc-icon svg { width: 26px; height: 26px; fill: #fff; }
+    .loan-type-card[data-type="home"]     .ltc-icon { background: linear-gradient(135deg,#1e40af,#3b82f6); }
+    .loan-type-card[data-type="personal"] .ltc-icon { background: linear-gradient(135deg,#065f46,#10b981); }
+    .loan-type-card[data-type="vehicle"]  .ltc-icon { background: linear-gradient(135deg,#9a3412,#f97316); }
+
+    .ltc-name  { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+    .ltc-desc  { font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .ltc-range {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.73rem; font-weight: 600;
+      padding: 4px 11px; border-radius: 7px;
+    }
+    .loan-type-card[data-type="home"]     .ltc-range { background: #eff6ff; color: #1d4ed8; }
+    .loan-type-card[data-type="personal"] .ltc-range { background: #ecfdf5; color: #065f46; }
+    .loan-type-card[data-type="vehicle"]  .ltc-range { background: #fff7ed; color: #9a3412; }
+
+    .ltc-check {
+      position: absolute; top: 20px; right: 20px;
+      width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scale(0.6);
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .ltc-check svg { width: 13px; height: 13px; fill: #fff; }
+    .loan-type-card[data-type="home"].active     .ltc-check { opacity: 1; transform: scale(1); background: var(--blue); }
+    .loan-type-card[data-type="personal"].active .ltc-check { opacity: 1; transform: scale(1); background: var(--green); }
+    .loan-type-card[data-type="vehicle"].active  .ltc-check { opacity: 1; transform: scale(1); background: var(--orange); }
+
+    /* ═══════════════════════════════════════
+       CALCULATOR SECTION
+    ═══════════════════════════════════════ */
+    .calc-section {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      padding: 16px 0 48px;
+    }
+
+    .calc-wrapper {
+      max-width: 1160px; margin: 0 auto; padding: 0 28px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .calc-wrapper { grid-template-columns: 1fr; } }
+
+    /* ── Input Card ── */
+    .calc-left {
+      background: var(--white);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226,232,240,0.7);
+      position: sticky; top: 80px;
+    }
+
+    .calc-left-title {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 28px; padding-bottom: 18px;
+      border-bottom: 1.5px solid var(--bg);
+    }
+    .title-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .title-icon svg { width: 17px; height: 17px; fill: #fff; }
+    #dot-home     { background: linear-gradient(135deg, var(--blue-d), var(--blue)); }
+    #dot-personal { background: linear-gradient(135deg, var(--green-d), var(--green)); }
+    #dot-vehicle  { background: linear-gradient(135deg, var(--orange-d), var(--orange)); }
+
+    #calc-panel-title { font-size: 0.95rem; font-weight: 700; color: var(--dark); }
+
+    /* Field */
+    .field { margin-bottom: 24px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .field-name { font-size: 0.815rem; font-weight: 600; color: var(--muted); }
+    .field-val  { font-size: 0.95rem; font-weight: 800; color: var(--dark); padding: 3px 10px; border-radius: 7px; }
+
+    /* color-tinted value badge per loan */
+    .field-val.blue-val   { background: #eff6ff; color: var(--blue-d); }
+    .field-val.green-val  { background: #ecfdf5; color: var(--green-d); }
+    .field-val.orange-val { background: #fff7ed; color: var(--orange-d); }
+
+    /* Range slider */
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px;
+      border-radius: 999px; outline: none; cursor: pointer;
+      margin-bottom: 12px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 3px solid var(--white);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"].blue::-webkit-slider-thumb   { background: var(--blue); }
+    input[type="range"].green::-webkit-slider-thumb  { background: var(--green); }
+    input[type="range"].orange::-webkit-slider-thumb { background: var(--orange); }
+
+    /* Number input */
+    .field-input {
+      display: flex; align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .field-input:focus-within { background: var(--white); }
+    .field-input.blue:focus-within   { border-color: var(--blue);   box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    .field-input.green:focus-within  { border-color: var(--green);  box-shadow: 0 0 0 3px rgba(16,185,129,0.12); }
+    .field-input.orange:focus-within { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,0.12); }
+    .field-input .prefix {
+      padding: 11px 13px;
+      font-size: 0.82rem; font-weight: 700; color: var(--muted);
+      border-right: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+    .field-input input[type="number"] {
+      flex: 1; border: none; outline: none;
+      padding: 11px 14px;
+      font-size: 0.9rem; font-weight: 600; color: var(--dark);
+      background: transparent; font-family: inherit;
+    }
+
+    /* ── Right column ── */
+    .calc-right { display: flex; flex-direction: column; gap: 20px; }
+
+    /* EMI Card */
+    .emi-card {
+      border-radius: 22px;
+      padding: 30px;
+      position: relative; overflow: hidden;
       color: #fff;
     }
-    .emi-highlight .label { font-size: 0.85rem; opacity: 0.85; margin-bottom: 4px; }
-    .emi-highlight .amount { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .emi-card-home     { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%); }
+    .emi-card-personal { background: linear-gradient(135deg, #064e3b 0%, #059669 55%, #0d9488 100%); }
+    .emi-card-vehicle  { background: linear-gradient(135deg, #7c2d12 0%, #ea580c 55%, #d97706 100%); }
 
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #f0f4fb;
-      font-size: 0.9rem;
+    /* Mesh overlay */
+    .emi-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
     }
-    .summary-row:last-child { border-bottom: none; }
-    .summary-row .s-label { color: #667; }
-    .summary-row .s-val { font-weight: 700; color: #1a2a4a; }
-    .summary-row .s-val.interest { color: #e05a2b; }
-    .summary-row .s-val.total { color: #1a6ed8; }
+    .emi-card::after {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      pointer-events: none;
+    }
 
-    /* Chart */
-    .chart-wrap {
-      grid-column: 1 / -1;
-      background: #fff;
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    .emi-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      position: relative; z-index: 1;
     }
-    .chart-wrap h2 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #1a3a6e;
+    .emi-label { font-size: 0.72rem; font-weight: 600; opacity: 0.6; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .emi-amount { font-size: 2.9rem; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+    .emi-per    { font-size: 0.77rem; opacity: 0.5; margin-top: 7px; font-weight: 500; }
+    .emi-months { text-align: right; }
+    .emi-months .em-num   { font-size: 2.1rem; font-weight: 900; letter-spacing: -1px; }
+    .emi-months .em-label { font-size: 0.73rem; opacity: 0.5; }
+
+    .emi-divider {
+      border: none; border-top: 1px solid rgba(255,255,255,0.15);
+      margin: 22px 0; position: relative; z-index: 1;
+    }
+    .emi-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px; position: relative; z-index: 1;
+    }
+    .eg-item {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 12px;
+      backdrop-filter: blur(4px);
+    }
+    .eg-item .eg-label { font-size: 0.68rem; opacity: 0.55; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .eg-item .eg-val   { font-size: 0.95rem; font-weight: 800; }
+
+    /* Two-mini row */
+    .two-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 560px) { .two-mini { grid-template-columns: 1fr; } }
+
+    .mini-card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226,232,240,0.6);
+    }
+    .mini-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.7px;
       margin-bottom: 18px;
-      align-self: flex-start;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #e8f0fb;
-      width: 100%;
     }
-    .chart-inner {
-      display: flex;
-      align-items: center;
-      gap: 40px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    canvas#pieChart { display: block; }
-    .legend { display: flex; flex-direction: column; gap: 12px; }
-    .legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
-    .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
 
-    /* Amortization table */
-    .table-wrap {
-      grid-column: 1 / -1;
-      background: #fff;
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    /* Donut */
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut-wrap canvas { flex-shrink: 0; display: block; }
+    .donut-legend { display: flex; flex-direction: column; gap: 14px; }
+    .dl-item { display: flex; align-items: center; gap: 9px; }
+    .dl-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .dl-name { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+    .dl-val  { font-size: 0.86rem; font-weight: 700; color: var(--dark); margin-top: 2px; }
+
+    /* Breakdown bars */
+    .bar-list { display: flex; flex-direction: column; gap: 13px; }
+    .bar-item {}
+    .bar-meta { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .bar-meta .bm-name { font-size: 0.77rem; color: var(--muted); font-weight: 500; }
+    .bar-meta .bm-val  { font-size: 0.8rem; font-weight: 700; color: var(--dark); }
+    .bar-track { height: 7px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill  { height: 100%; border-radius: 999px; transition: width 0.55s cubic-bezier(0.25,1,0.5,1); }
+    .bar-fill.blue   { background: linear-gradient(90deg,#2563eb,#818cf8); }
+    .bar-fill.red    { background: linear-gradient(90deg,#ef4444,#f87171); }
+    .bar-fill.green  { background: linear-gradient(90deg,#059669,#34d399); }
+    .bar-fill.orange { background: linear-gradient(90deg,#ea580c,#fbbf24); }
+
+    .insight-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #f1f5f9;
     }
-    .table-wrap h2 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #1a3a6e;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #e8f0fb;
+    .insight-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .insight-row .bm-name { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+    .insight-row .bm-val  { font-size: 0.83rem; font-weight: 700; color: var(--dark); }
+
+    /* ── Table ── */
+    .table-card {
+      background: var(--white);
+      border-radius: 20px;
+      border: 1px solid rgba(226,232,240,0.7);
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.07);
     }
+    .table-head {
+      padding: 20px 24px 18px;
+      background: linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);
+      border-bottom: 1.5px solid var(--border);
+    }
+    .table-head-top {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .table-head-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg,#1d4ed8,#3b82f6);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .table-head-icon svg { width: 20px; height: 20px; fill: #fff; }
+    .table-head-title { font-size: 0.97rem; font-weight: 800; color: var(--dark); }
+    .table-head-sub   { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .table-summary { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ts-chip {
+      display: flex; flex-direction: column;
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 9px 16px;
+      flex: 1; min-width: 110px;
+    }
+    .ts-chip-label { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; }
+    .ts-chip-val   { font-size: 0.92rem; font-weight: 800; }
+    .ts-chip.ts-principal .ts-chip-val { color: var(--blue-d); }
+    .ts-chip.ts-interest  .ts-chip-val { color: #e11d48; }
+    .ts-chip.ts-total     .ts-chip-val { color: var(--dark); }
+
     .table-scroll { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.87rem;
+    .table-scroll::-webkit-scrollbar { height: 5px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    thead tr { background: #f8fafc; }
+    thead th {
+      padding: 12px 16px; text-align: right;
+      font-size: 0.69rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); border-bottom: 2px solid var(--border);
+      white-space: nowrap;
     }
-    thead tr { background: #1a3a6e; color: #fff; }
-    thead th { padding: 10px 14px; text-align: right; font-weight: 600; white-space: nowrap; }
-    thead th:first-child { text-align: center; }
-    tbody tr:nth-child(even) { background: #f4f8ff; }
-    tbody td { padding: 9px 14px; text-align: right; color: #334; }
-    tbody td:first-child { text-align: center; font-weight: 600; color: #1a3a6e; }
+    thead th:first-child { text-align: left; padding-left: 20px; }
+
+    tbody tr { transition: background 0.15s; }
+    tbody td {
+      padding: 0 16px; height: 54px; text-align: right;
+      color: #475569; border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody td:first-child { text-align: left; padding-left: 16px; }
+
+    /* Year rows */
+    tr.year-row { cursor: pointer; }
+    tr.year-row td { height: 62px; background: var(--white); }
+    tr.year-row:hover td { background: #f8faff; }
+    tr.year-row td:first-child { border-left: 3px solid transparent; transition: border-left-color 0.2s; }
+    tr.year-row:hover td:first-child { border-left-color: #bfdbfe; }
+    tr.year-row.expanded td:first-child { border-left-color: var(--blue); }
+    tr.year-row .col-principal { color: var(--blue-d); font-weight: 700; }
+    tr.year-row .col-interest  { color: #e11d48; font-weight: 700; }
+    tr.year-row .col-total     { color: var(--dark); font-weight: 700; }
+    tr.year-row .col-muted     { color: var(--muted); font-weight: 500; }
+
+    .yr-cell { display: flex; align-items: center; gap: 10px; }
+    .yr-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      font-size: 0.7rem; font-weight: 800; color: #fff; letter-spacing: 0.3px;
+    }
+    .yr-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .yr-label { font-size: 0.88rem; font-weight: 700; color: var(--dark); }
+    .yr-minibar-wrap {
+      display: flex; height: 4px; border-radius: 3px;
+      width: 72px; margin-top: 4px; background: #f1f5f9; overflow: hidden;
+    }
+    .yr-minibar-p { height: 100%; border-radius: 3px 0 0 3px; }
+    .yr-minibar-i { height: 100%; border-radius: 0 3px 3px 0; background: #fda4af; }
+
+    .expand-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      flex-shrink: 0; cursor: pointer; transition: all 0.2s; margin-left: auto;
+    }
+    .expand-btn svg { width: 14px; height: 14px; fill: var(--muted); transition: transform 0.25s; }
+    tr.year-row.expanded .expand-btn { background: #eff6ff; border-color: #93c5fd; }
+    tr.year-row.expanded .expand-btn svg { transform: rotate(180deg); fill: var(--blue); }
+
+    /* Month rows */
+    tr.month-group { display: none; }
+    tr.month-group.visible { display: table-row; animation: fadeRow 0.18s ease; }
+    @keyframes fadeRow { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+
+    tr.month-group td {
+      background: #f8faff; height: 46px;
+      font-size: 0.8rem; color: #64748b;
+      border-bottom: 1px solid #eef2ff; vertical-align: middle;
+    }
+    tr.month-group td:first-child { border-left: 3px solid #c7d7fd; padding-left: 0; }
+    tr.month-group:hover td { background: #eff6ff; }
+    tr.month-group .col-principal { color: #2563eb; }
+    tr.month-group .col-interest  { color: #e11d48; }
+
+    .month-cell { display: flex; align-items: center; gap: 8px; padding-left: 16px; }
+    .month-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #c7d7fd; flex-shrink: 0;
+    }
+    .month-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.66rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      white-space: nowrap;
+    }
+    .month-num-txt { font-size: 0.78rem; color: #94a3b8; font-weight: 500; }
+
+    /* Total row */
+    tr.total-row td {
+      background: linear-gradient(90deg,#f0fdf4 0%,#eff6ff 100%);
+      font-weight: 700; border-top: 2px solid #e2e8f0;
+      height: auto; padding: 14px 16px; vertical-align: middle;
+    }
+    tr.total-row td:first-child { border-left: 3px solid var(--green); }
+    tr.total-row .total-label { font-size: 0.9rem; font-weight: 800; color: var(--dark); }
+    tr.total-row .col-principal { color: var(--blue-d); }
+    tr.total-row .col-interest  { color: #e11d48; }
+
+    /* ═══════════════════════════════════════
+       AMORTIZATION SECTION
+    ═══════════════════════════════════════ */
+    .amort-section {
+      background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 100%);
+      padding: 72px 24px 80px;
+    }
+    .amort-inner { max-width: 1160px; margin: 0 auto; }
+
+    .amort-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #dde8ff;
+      border-radius: 20px;
+      padding: 18px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 18px rgba(59,130,246,0.08);
+      position: relative; overflow: hidden;
+    }
+    .amort-controls::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+    }
+    .ac-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .ac-icon {
+      width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(135deg, #1d4ed8, #6366f1);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+    }
+    .ac-icon svg { width: 20px; height: 20px; fill: #fff; }
+    .ac-label-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .ac-label {
+      font-size: 0.68rem; font-weight: 700; color: #6366f1;
+      text-transform: uppercase; letter-spacing: 0.7px;
+    }
+    .ac-inputs { display: flex; align-items: center; gap: 8px; }
+    .ac-select, .ac-year-input {
+      font-size: 0.88rem; font-weight: 700; color: var(--dark);
+      border: 1.5px solid #c7d2fe; border-radius: 10px;
+      padding: 8px 12px; background: var(--white);
+      outline: none; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .ac-select:focus, .ac-year-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+    .ac-year-input { width: 88px; }
+    .ac-sep { font-size: 1rem; font-weight: 700; color: #a5b4fc; line-height: 1; }
+    .ac-divider { width: 1px; height: 36px; background: #dde8ff; }
+    .ac-toggle {
+      display: flex;
+      background: rgba(255,255,255,0.8);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 13px; padding: 4px; gap: 3px;
+      box-shadow: 0 2px 8px rgba(99,102,241,0.08);
+    }
+    .act-btn {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.8rem; font-weight: 700; color: #6b7280;
+      background: none; border: none; cursor: pointer;
+      padding: 9px 18px; border-radius: 10px;
+      transition: all 0.22s; white-space: nowrap;
+    }
+    .act-btn svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+    .act-btn[data-mode="cy"].act-active {
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(79,70,229,0.35);
+    }
+    .act-btn[data-mode="fy"].act-active {
+      background: linear-gradient(135deg, #065f46, #0d9488);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(13,148,136,0.35);
+    }
+
+    /* ── Share Bar ── */
+    .share-bar {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #4338ca 100%);
+      border-radius: 20px;
+      padding: 26px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+      position: relative; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(29,78,216,0.22);
+    }
+    .share-bar::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 80% 50%, rgba(99,102,241,0.25) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .share-bar-text { flex: 1; min-width: 200px; position: relative; z-index: 1; }
+    .share-bar-eyebrow {
+      font-size: 0.68rem; font-weight: 700; color: #a5b4fc;
+      text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px;
+    }
+    .share-bar-title {
+      font-size: 0.97rem; font-weight: 700; color: #fff; line-height: 1.5;
+    }
+    .share-bar-btns {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      position: relative; z-index: 1;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 12px;
+      font-size: 0.83rem; font-weight: 700;
+      cursor: pointer; border: none;
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+      white-space: nowrap;
+    }
+    .share-btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+    .share-btn:hover { transform: translateY(-2px); }
+    .sb-pdf   { background: rgba(255,255,255,0.12); color: #fff; border: 1.5px solid rgba(255,255,255,0.2); }
+    .sb-pdf:hover   { background: rgba(255,255,255,0.2); box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .sb-excel { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1.5px solid rgba(16,185,129,0.3); }
+    .sb-excel:hover { background: rgba(16,185,129,0.3); box-shadow: 0 4px 14px rgba(16,185,129,0.2); }
+    .sb-share { background: #fff; color: #1d4ed8; box-shadow: 0 4px 14px rgba(255,255,255,0.15); }
+    .sb-share:hover { box-shadow: 0 6px 22px rgba(255,255,255,0.3); background: #f0f9ff; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #0f172a; color: #fff;
+      padding: 12px 24px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 600;
+      z-index: 9999; pointer-events: none;
+      opacity: 0; transition: opacity 0.25s, transform 0.25s;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast svg { width: 15px; height: 15px; fill: #34d399; flex-shrink: 0; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print-only header */
+    .print-only { display: none; }
+
+    /* Print styles */
+    @media print {
+      nav, .hero, .section.section, .calc-section, .hiw, .faq, footer,
+      .amort-controls, .share-bar, .section-header, .table-head-icon { display: none !important; }
+      .amort-section { padding: 0 !important; background: #fff !important; }
+      .amort-inner { max-width: 100% !important; }
+      .print-only { display: block !important; margin-bottom: 16px; }
+      .table-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 8px !important; }
+      .table-head { background: #f8fafc !important; }
+      tr.year-row td, tr.month-group td { height: auto !important; padding: 8px 12px !important; }
+      @page { margin: 18mm; }
+    }
+    .ph-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+    .ph-params { display: flex; gap: 24px; flex-wrap: wrap; font-size: 0.82rem; color: #475569; }
+    .ph-param span { font-weight: 700; color: #0f172a; }
+
+    /* ═══════════════════════════════════════
+       HOW IT WORKS
+    ═══════════════════════════════════════ */
+    .hiw { padding: 88px 24px; background: var(--white); }
+    .hiw-inner { max-width: 1160px; margin: 0 auto; }
+
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+      color: var(--blue-d);
+      font-size: 0.73rem; font-weight: 700;
+      padding: 6px 16px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.7px;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 800; color: var(--dark); margin-bottom: 10px; letter-spacing: -0.5px; }
+    .section-sub   { font-size: 0.94rem; color: var(--muted); }
+
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 28px; position: relative;
+    }
+    @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } }
+
+    /* Connecting line between steps */
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 38px; left: calc(16.66% + 14px); right: calc(16.66% + 14px);
+      height: 2px;
+      background: linear-gradient(90deg, #bfdbfe, #c7d2fe, #bfdbfe);
+      z-index: 0;
+    }
+    @media (max-width: 640px) { .steps::before { display: none; } }
+
+    .step-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 32px 26px;
+      border: 1.5px solid var(--border);
+      position: relative; z-index: 1;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .step-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+    .step-num {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue-d), var(--indigo));
+      color: #fff; font-size: 1.15rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(99,102,241,0.3);
+    }
+    .step-card:nth-child(2) .step-num { background: linear-gradient(135deg,#059669,#0d9488); box-shadow: 0 6px 18px rgba(13,148,136,0.3); }
+    .step-card:nth-child(3) .step-num { background: linear-gradient(135deg,#ea580c,#d97706); box-shadow: 0 6px 18px rgba(217,119,6,0.3); }
+
+    .step-card h3 { font-size: 0.98rem; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+    .step-card p  { font-size: 0.84rem; color: var(--muted); line-height: 1.65; }
+
+    /* ═══════════════════════════════════════
+       FAQ
+    ═══════════════════════════════════════ */
+    .faq { padding: 80px 24px; background: linear-gradient(180deg, #f8fafc, #fff); }
+    .faq-inner { max-width: 740px; margin: 0 auto; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 44px; }
+    .faq-item {
+      background: var(--white); border-radius: 14px;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .faq-item.open { border-color: #bfdbfe; box-shadow: 0 0 0 3px rgba(59,130,246,0.08); }
+
+    .faq-q {
+      padding: 18px 20px;
+      font-size: 0.9rem; font-weight: 600; color: var(--dark);
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .faq-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--bg); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .faq-icon svg { width: 14px; height: 14px; fill: var(--muted); transition: transform 0.25s; }
+    .faq-item.open .faq-icon { background: #eff6ff; }
+    .faq-item.open .faq-icon svg { transform: rotate(180deg); fill: var(--blue); }
+
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s;
+      font-size: 0.85rem; color: var(--muted); line-height: 1.72;
+      padding: 0 20px;
+      border-top: 0px solid var(--border);
+    }
+    .faq-item.open .faq-a {
+      max-height: 200px; padding: 0 20px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    footer { background: var(--dark); padding: 56px 28px 32px; }
+
+    .footer-top {
+      max-width: 1160px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 40px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .footer-brand .fn {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 10px;
+    }
+    .footer-brand .fn-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue-d), var(--indigo));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .footer-brand .fn-mark svg { width: 16px; height: 16px; fill: #fff; }
+    .footer-brand .fn span { color: #818cf8; }
+    .footer-brand p { font-size: 0.81rem; color: rgba(255,255,255,0.32); max-width: 250px; line-height: 1.65; }
+
+    .footer-cols { display: flex; gap: 56px; flex-wrap: wrap; }
+    .footer-links h4 { font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px; }
+    .footer-links a  { display: block; font-size: 0.83rem; color: rgba(255,255,255,0.45); text-decoration: none; margin-bottom: 10px; transition: color 0.15s; }
+    .footer-links a:hover { color: #fff; }
+
+    .footer-bottom {
+      max-width: 1160px; margin: 24px auto 0;
+      font-size: 0.75rem; color: rgba(255,255,255,0.18);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
-  <h1>Home Loan EMI Calculator</h1>
-  <p class="subtitle">Plan your home loan repayment with ease</p>
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+      </div>
+      <div class="logo-name">Loan<span>Calc</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="#calculator">Calculator</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#calculator" class="nav-cta">Calculate Now</a>
+  </div>
+</nav>
 
-  <div class="container">
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="dot-pulse"></span>
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Free &amp; Instant EMI Calculator
+    </div>
+    <h1>Plan Your Loan.<br/><span class="line2">Know Your EMI.</span></h1>
+    <p>Instantly calculate monthly instalments for Home, Personal &amp; Vehicle loans — with full amortization breakdown and payment charts.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hs-num">3</div><div class="hs-label">Loan Types</div></div>
+      <div class="hero-stat"><div class="hs-num">100%</div><div class="hs-label">Free</div></div>
+      <div class="hero-stat"><div class="hs-num">Instant</div><div class="hs-label">Results</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LOAN TYPE PICKER ── -->
+<section id="calculator" class="section" style="padding-top:0;">
+  <div class="loan-picker">
+
+    <div class="loan-type-card active" data-type="home">
+      <div class="ltc-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>
+      <div class="ltc-icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+      <div class="ltc-name">Home Loan</div>
+      <div class="ltc-desc">Finance your dream home with long-tenure, low-rate loans.</div>
+      <div class="ltc-range">Up to ₹5 Crore &nbsp;·&nbsp; 30 Years</div>
+    </div>
+
+    <div class="loan-type-card" data-type="personal">
+      <div class="ltc-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>
+      <div class="ltc-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg></div>
+      <div class="ltc-name">Personal Loan</div>
+      <div class="ltc-desc">Quick funds for travel, medical, education or any need.</div>
+      <div class="ltc-range">Up to ₹50 Lakh &nbsp;·&nbsp; 7 Years</div>
+    </div>
+
+    <div class="loan-type-card" data-type="vehicle">
+      <div class="ltc-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></div>
+      <div class="ltc-icon"><svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg></div>
+      <div class="ltc-name">Vehicle Loan</div>
+      <div class="ltc-desc">Drive your dream car or bike with easy monthly EMIs.</div>
+      <div class="ltc-range">Up to ₹1 Crore &nbsp;·&nbsp; 7 Years</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CALCULATOR ── -->
+<section class="calc-section">
+  <div class="calc-wrapper">
 
     <!-- Inputs -->
-    <div class="card">
-      <h2>Loan Details</h2>
-
-      <div class="field">
-        <label>Loan Amount <span id="lbl-principal">₹50,00,000</span></label>
-        <input type="range" id="sl-principal" min="100000" max="10000000" step="50000" value="5000000" />
-        <input type="number" id="in-principal" min="100000" max="10000000" step="50000" value="5000000" />
+    <div class="calc-left">
+      <div class="calc-left-title">
+        <span class="title-icon" id="dot-home">
+          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        </span>
+        <span id="calc-panel-title">Home Loan Calculator</span>
       </div>
 
       <div class="field">
-        <label>Annual Interest Rate <span id="lbl-rate">8.5%</span></label>
-        <input type="range" id="sl-rate" min="1" max="20" step="0.1" value="8.5" />
-        <input type="number" id="in-rate" min="1" max="20" step="0.1" value="8.5" />
+        <div class="field-row">
+          <span class="field-name">Loan Amount</span>
+          <span class="field-val blue-val" id="lbl-principal">₹45,00,000</span>
+        </div>
+        <input type="range" id="sl-principal" class="blue" min="500000" max="50000000" step="100000" value="4500000" />
+        <div class="field-input blue">
+          <span class="prefix">₹</span>
+          <input type="number" id="in-principal" min="500000" max="50000000" step="100000" value="4500000" />
+        </div>
       </div>
 
       <div class="field">
-        <label>Loan Tenure <span id="lbl-tenure">20 Years</span></label>
-        <input type="range" id="sl-tenure" min="1" max="30" step="1" value="20" />
-        <input type="number" id="in-tenure" min="1" max="30" step="1" value="20" />
+        <div class="field-row">
+          <span class="field-name">Annual Interest Rate</span>
+          <span class="field-val blue-val" id="lbl-rate">8.75%</span>
+        </div>
+        <input type="range" id="sl-rate" class="blue" min="6" max="15" step="0.05" value="8.75" />
+        <div class="field-input blue">
+          <span class="prefix">%</span>
+          <input type="number" id="in-rate" min="6" max="15" step="0.05" value="8.75" />
+        </div>
       </div>
-    </div>
 
-    <!-- Results -->
-    <div class="card">
-      <h2>EMI Breakdown</h2>
-      <div class="emi-highlight">
-        <div class="label">Monthly EMI</div>
-        <div class="amount" id="res-emi">₹0</div>
-      </div>
-      <div class="summary-row">
-        <span class="s-label">Principal Amount</span>
-        <span class="s-val" id="res-principal">₹0</span>
-      </div>
-      <div class="summary-row">
-        <span class="s-label">Total Interest Payable</span>
-        <span class="s-val interest" id="res-interest">₹0</span>
-      </div>
-      <div class="summary-row">
-        <span class="s-label">Total Payment</span>
-        <span class="s-val total" id="res-total">₹0</span>
-      </div>
-      <div class="summary-row">
-        <span class="s-label">Loan Tenure</span>
-        <span class="s-val" id="res-tenure">0 months</span>
-      </div>
-    </div>
-
-    <!-- Pie Chart -->
-    <div class="chart-wrap">
-      <h2>Principal vs Interest</h2>
-      <div class="chart-inner">
-        <canvas id="pieChart" width="180" height="180"></canvas>
-        <div class="legend">
-          <div class="legend-item">
-            <div class="legend-dot" style="background:#1a6ed8;"></div>
-            <div>
-              <div style="font-weight:700;color:#1a3a6e;">Principal Amount</div>
-              <div id="leg-principal" style="color:#667;font-size:0.83rem;">₹0 (0%)</div>
-            </div>
-          </div>
-          <div class="legend-item">
-            <div class="legend-dot" style="background:#e05a2b;"></div>
-            <div>
-              <div style="font-weight:700;color:#1a3a6e;">Interest Amount</div>
-              <div id="leg-interest" style="color:#667;font-size:0.83rem;">₹0 (0%)</div>
-            </div>
-          </div>
+      <div class="field">
+        <div class="field-row">
+          <span class="field-name">Loan Tenure</span>
+          <span class="field-val blue-val" id="lbl-tenure">20 Years</span>
+        </div>
+        <input type="range" id="sl-tenure" class="blue" min="5" max="30" step="1" value="20" />
+        <div class="field-input blue">
+          <span class="prefix">Yrs</span>
+          <input type="number" id="in-tenure" min="5" max="30" step="1" value="20" />
         </div>
       </div>
     </div>
 
-    <!-- Amortization Table -->
-    <div class="table-wrap">
-      <h2>Year-wise Amortization Schedule</h2>
+    <!-- Results -->
+    <div class="calc-right">
+
+      <div class="emi-card emi-card-home" id="emi-card">
+        <div class="emi-top">
+          <div>
+            <div class="emi-label">Monthly EMI</div>
+            <div class="emi-amount" id="res-emi">₹0</div>
+            <div class="emi-per">per month</div>
+          </div>
+          <div class="emi-months">
+            <div class="emi-label">Duration</div>
+            <div class="em-num" id="res-months">0</div>
+            <div class="em-label">months</div>
+          </div>
+        </div>
+        <hr class="emi-divider" />
+        <div class="emi-grid">
+          <div class="eg-item">
+            <div class="eg-label">Principal</div>
+            <div class="eg-val" id="res-principal">₹0</div>
+          </div>
+          <div class="eg-item">
+            <div class="eg-label">Interest</div>
+            <div class="eg-val" id="res-interest">₹0</div>
+          </div>
+          <div class="eg-item">
+            <div class="eg-label">Total Payable</div>
+            <div class="eg-val" id="res-total">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-mini">
+        <div class="mini-card">
+          <div class="mini-title">Payment Split</div>
+          <div class="donut-wrap">
+            <canvas id="donut" width="120" height="120"></canvas>
+            <div class="donut-legend">
+              <div class="dl-item">
+                <div class="dl-swatch" id="swatch-p" style="background:#2563eb;"></div>
+                <div><div class="dl-name">Principal</div><div class="dl-val" id="leg-p">₹0</div></div>
+              </div>
+              <div class="dl-item">
+                <div class="dl-swatch" style="background:#ef4444;"></div>
+                <div><div class="dl-name">Interest</div><div class="dl-val" id="leg-i">₹0</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">Breakdown</div>
+          <div class="bar-list">
+            <div class="bar-item">
+              <div class="bar-meta"><span class="bm-name">Principal</span><span class="bm-val" id="pct-p">0%</span></div>
+              <div class="bar-track"><div class="bar-fill blue" id="bar-p" style="width:0%"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-meta"><span class="bm-name">Interest</span><span class="bm-val" id="pct-i">0%</span></div>
+              <div class="bar-track"><div class="bar-fill red" id="bar-i" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:14px; border-top:1px solid var(--bg); padding-top:12px;">
+            <div class="insight-row"><span class="bm-name">Annual EMI</span><span class="bm-val" id="ins-annual">₹0</span></div>
+            <div class="insight-row"><span class="bm-name">Daily Cost</span><span class="bm-val" id="ins-daily">₹0</span></div>
+            <div class="insight-row"><span class="bm-name">Interest / ₹1</span><span class="bm-val" id="ins-ratio">₹0</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── AMORTIZATION ── -->
+<section class="amort-section">
+  <div class="amort-inner">
+    <div class="section-header" style="margin-bottom:32px;">
+      <div class="section-tag">Payment Breakdown</div>
+      <div class="section-title">Amortization Schedule</div>
+      <div class="section-sub">Year-by-year and month-by-month repayment breakdown</div>
+    </div>
+
+    <div class="amort-controls">
+      <div class="ac-left">
+        <div class="ac-icon">
+          <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+        </div>
+        <div class="ac-label-wrap">
+          <span class="ac-label">EMI Schedule starts from</span>
+          <div class="ac-inputs">
+            <select id="start-month" class="ac-select">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+            <span class="ac-sep">›</span>
+            <input type="number" id="start-year" class="ac-year-input" value="2025" min="2000" max="2099">
+          </div>
+        </div>
+      </div>
+      <div class="ac-divider"></div>
+      <div class="ac-toggle">
+        <button class="act-btn act-active" data-mode="cy">
+          <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+          Calendar Year
+        </button>
+        <button class="act-btn" data-mode="fy">
+          <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+          Financial Year
+        </button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div class="table-head-top">
+          <div class="table-head-icon" id="amort-head-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+          </div>
+          <div>
+            <div class="table-head-title">Full Repayment Schedule</div>
+            <div class="table-head-sub">Click any year row to expand monthly details</div>
+          </div>
+        </div>
+        <div class="table-summary">
+          <div class="ts-chip ts-principal"><span class="ts-chip-label">Total Principal</span><span class="ts-chip-val" id="ts-principal">₹0</span></div>
+          <div class="ts-chip ts-interest"><span class="ts-chip-label">Total Interest</span><span class="ts-chip-val" id="ts-interest">₹0</span></div>
+          <div class="ts-chip ts-total"><span class="ts-chip-label">Total Payment</span><span class="ts-chip-val" id="ts-total">₹0</span></div>
+        </div>
+      </div>
       <div class="table-scroll">
         <table>
-          <thead>
-            <tr>
-              <th>Year</th>
-              <th>Opening Balance</th>
-              <th>Principal Paid</th>
-              <th>Interest Paid</th>
-              <th>Total Paid</th>
-              <th>Closing Balance</th>
-            </tr>
-          </thead>
+          <thead><tr>
+            <th>Year / Month</th>
+            <th>Opening Bal.</th>
+            <th>Principal</th>
+            <th>Interest</th>
+            <th>Total Paid</th>
+            <th>Closing Bal.</th>
+          </tr></thead>
           <tbody id="amort-body"></tbody>
         </table>
       </div>
     </div>
 
+    <!-- Print-only header -->
+    <div id="print-header" class="print-only">
+      <div class="ph-title" id="ph-title">EMI Amortization Schedule</div>
+      <div class="ph-params" id="ph-params"></div>
+    </div>
+
+    <!-- Share / Download bar -->
+    <div class="share-bar">
+      <div class="share-bar-text">
+        <div class="share-bar-eyebrow">Ready to save or share?</div>
+        <div class="share-bar-title">Download your EMI schedule as PDF or Excel, or share a pre-filled link with your exact numbers.</div>
+      </div>
+      <div class="share-bar-btns">
+        <button class="share-btn sb-pdf" onclick="downloadPDF()">
+          <svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
+          Download PDF
+        </button>
+        <button class="share-btn sb-excel" onclick="downloadExcel()">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3l1.5 2.5L15 6h1.5L14 10l2.5 4H15l-1.5-2.5L12 14h-1.5l2.5-4L10.5 6H12zm-5 0h1.5v8H7V9H5.5V7.5L7 6z"/></svg>
+          Download Excel
+        </button>
+        <button class="share-btn sb-share" onclick="shareCalc()">
+          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          Share Link
+        </button>
+      </div>
+    </div>
+
   </div>
+</section>
 
-  <script>
-    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
-    const pct = (n, t) => t > 0 ? ((n / t) * 100).toFixed(1) + '%' : '0%';
+<!-- ── HOW IT WORKS ── -->
+<section class="hiw" id="how-it-works">
+  <div class="hiw-inner">
+    <div class="section-header">
+      <div class="section-tag">How it works</div>
+      <div class="section-title">3 Simple Steps to Your EMI</div>
+      <div class="section-sub">No sign-up. No fees. Instant results.</div>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Choose Your Loan Type</h3>
+        <p>Pick from Home, Personal, or Vehicle — each pre-loaded with realistic rate ranges and default values.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Adjust the Sliders</h3>
+        <p>Drag the sliders or type in your exact loan amount, interest rate, and tenure. Everything updates live.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Analyse Your Breakdown</h3>
+        <p>View your EMI, interest vs principal split, and expand any year in the schedule to see monthly detail.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    function calcEMI(P, annualRate, years) {
-      const r = annualRate / 12 / 100;
-      const n = years * 12;
-      if (r === 0) return { emi: P / n, n };
-      const emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
-      return { emi, n };
-    }
+<!-- ── FAQ ── -->
+<section class="faq" id="faq">
+  <div class="faq-inner">
+    <div class="section-header">
+      <div class="section-tag">FAQ</div>
+      <div class="section-title">Common Questions</div>
+      <div class="section-sub">Everything you need to know about EMI calculations.</div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">What is EMI?<div class="faq-icon"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></div></div>
+        <div class="faq-a">EMI (Equated Monthly Instalment) is a fixed payment made by a borrower to a lender every month. It covers both the principal repayment and the interest charged for that period.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How is EMI calculated?<div class="faq-icon"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></div></div>
+        <div class="faq-a">EMI = P × r × (1+r)ⁿ ÷ ((1+r)ⁿ − 1), where P is the principal, r is the monthly interest rate (annual ÷ 12 ÷ 100), and n is the number of monthly instalments.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Are these calculations accurate?<div class="faq-icon"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></div></div>
+        <div class="faq-a">Results use the standard reducing-balance EMI formula used by most Indian banks. Actual amounts may differ slightly due to processing fees, rounding rules, or bank-specific policies.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What is an amortization schedule?<div class="faq-icon"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></div></div>
+        <div class="faq-a">An amortization schedule shows the year-by-year (and month-by-month) breakdown of how each payment is split between principal and interest, plus the outstanding balance after each period.</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    function buildAmortization(P, annualRate, years) {
-      const r = annualRate / 12 / 100;
-      const { emi, n } = calcEMI(P, annualRate, years);
-      let balance = P;
-      const yearData = [];
-      for (let y = 1; y <= years; y++) {
-        const openBal = balance;
-        let yearPrincipal = 0, yearInterest = 0;
-        const months = (y === years) ? n - (y - 1) * 12 : 12;
-        for (let m = 0; m < months; m++) {
-          if (balance <= 0) break;
-          const intPart = balance * r;
-          let prinPart = emi - intPart;
-          if (prinPart > balance) prinPart = balance;
-          yearInterest += intPart;
-          yearPrincipal += prinPart;
-          balance -= prinPart;
-          if (balance < 0.01) balance = 0;
-        }
-        yearData.push({ year: y, openBal, yearPrincipal, yearInterest, closeBal: balance });
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="fn">
+        <div class="fn-mark"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" fill="#fff"/></svg></div>
+        Loan<span>Calc</span>
+      </div>
+      <p>Free EMI calculator for Home, Personal &amp; Vehicle loans. All calculations are indicative only.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-links">
+        <h4>Calculators</h4>
+        <a href="#">Home Loan EMI</a>
+        <a href="#">Personal Loan EMI</a>
+        <a href="#">Vehicle Loan EMI</a>
+      </div>
+      <div class="footer-links">
+        <h4>Resources</h4>
+        <a href="#how-it-works">How it Works</a>
+        <a href="#faq">FAQ</a>
+        <a href="#calculator">Calculator</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2025 LoanCalc. All rights reserved.</span>
+    <span>Indicative only — consult your bank for exact figures.</span>
+  </div>
+</footer>
+
+<script>
+  // ── Config per loan type ──────────────────────────────────
+  const LOAN = {
+    home:     { title:'Home Loan Calculator',     color:'blue',   card:'emi-card-home',
+                pMin:500000,  pMax:50000000, pStep:100000, pDef:4500000,
+                rMin:6,   rMax:15,  rStep:0.05, rDef:8.75,
+                tMin:5,   tMax:30,  tStep:1,    tDef:20,
+                dotId:'dot-home',     swatchColor:'#2563eb', barClass:'blue',
+                dotGrad:'linear-gradient(135deg,#1d4ed8,#3b82f6)',
+                dotIcon:'<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',
+                valClass:'blue-val' },
+    personal: { title:'Personal Loan Calculator', color:'green',  card:'emi-card-personal',
+                pMin:25000,   pMax:5000000,  pStep:25000,  pDef:250000,
+                rMin:10,  rMax:30,  rStep:0.1,  rDef:13.5,
+                tMin:1,   tMax:7,   tStep:1,    tDef:3,
+                dotId:'dot-personal', swatchColor:'#10b981', barClass:'green',
+                dotGrad:'linear-gradient(135deg,#059669,#10b981)',
+                dotIcon:'<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>',
+                valClass:'green-val' },
+    vehicle:  { title:'Vehicle Loan Calculator',  color:'orange', card:'emi-card-vehicle',
+                pMin:100000,  pMax:10000000, pStep:50000,  pDef:600000,
+                rMin:7,   rMax:20,  rStep:0.1,  rDef:9.25,
+                tMin:1,   tMax:7,   tStep:1,    tDef:5,
+                dotId:'dot-vehicle',  swatchColor:'#f97316', barClass:'orange',
+                dotGrad:'linear-gradient(135deg,#ea580c,#f97316)',
+                dotIcon:'<svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>',
+                valClass:'orange-val' },
+  };
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let current = 'home';
+  let yearMode = 'cy'; // 'cy' = Calendar Year | 'fy' = Financial Year (Apr–Mar)
+
+  const fmt  = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const pctS = (n,t) => t > 0 ? ((n/t)*100).toFixed(1)+'%' : '0%';
+
+  function calcEMI(P, ar, yr) {
+    const r = ar/12/100, n = yr*12;
+    if (r===0) return {emi:P/n, n};
+    const emi = P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+    return {emi,n};
+  }
+
+  function buildAmort(P, ar, yr) {
+    const r = ar/12/100;
+    const {emi, n} = calcEMI(P, ar, yr);
+    let bal = P, absMonth = 0;
+    const rows = [];
+    for (let y=1; y<=yr; y++) {
+      const open = bal;
+      let yP=0, yI=0;
+      const numMonths = (y===yr) ? n-(y-1)*12 : 12;
+      const monthly = [];
+      for (let m=0; m<numMonths; m++) {
+        if (bal<=0) break;
+        const mOpen = bal;
+        const ip = bal*r;
+        let pp = emi-ip;
+        if (pp>bal) pp=bal;
+        yI+=ip; yP+=pp; bal-=pp;
+        if (bal<0.01) bal=0;
+        monthly.push({ mNum:absMonth+1, mName:MONTHS[absMonth%12], open:mOpen, pp, ip, close:bal });
+        absMonth++;
       }
-      return { emi, yearData };
+      rows.push({year:y, open, yP, yI, close:bal, monthly});
     }
+    return {emi, rows};
+  }
 
-    function drawPie(principal, interest) {
-      const canvas = document.getElementById('pieChart');
-      const ctx = canvas.getContext('2d');
-      const cx = 90, cy = 90, r = 80;
-      const total = principal + interest;
-      ctx.clearRect(0, 0, 180, 180);
-      if (total === 0) return;
-      const prinAngle = (principal / total) * 2 * Math.PI;
-      // Principal slice
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + prinAngle);
-      ctx.closePath();
-      ctx.fillStyle = '#1a6ed8';
-      ctx.fill();
-      // Interest slice
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r, -Math.PI / 2 + prinAngle, -Math.PI / 2 + 2 * Math.PI);
-      ctx.closePath();
-      ctx.fillStyle = '#e05a2b';
-      ctx.fill();
-      // Inner circle (donut)
-      ctx.beginPath();
-      ctx.arc(cx, cy, 42, 0, 2 * Math.PI);
-      ctx.fillStyle = '#fff';
-      ctx.fill();
+  function drawDonut(principal, interest, pc) {
+    const c = document.getElementById('donut');
+    const ctx = c.getContext('2d');
+    const cx=60,cy=60,r=54,ir=30, total=principal+interest;
+    ctx.clearRect(0,0,120,120);
+    if (!total) {
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.fillStyle='#f1f5f9'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx,cy,ir,0,2*Math.PI); ctx.fillStyle='#fff'; ctx.fill();
+      return;
     }
+    const pa=(principal/total)*2*Math.PI, g=0.04;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,-Math.PI/2+g,-Math.PI/2+pa-g); ctx.closePath();
+    ctx.fillStyle=pc; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,-Math.PI/2+pa+g,-Math.PI/2+2*Math.PI-g); ctx.closePath();
+    ctx.fillStyle='#ef4444'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,ir,0,2*Math.PI); ctx.fillStyle='#fff'; ctx.fill();
+    ctx.fillStyle='#1e293b'; ctx.font='bold 10px Inter,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(pctS(principal,total),cx,cy+4);
+  }
 
-    function update() {
-      const P = parseFloat(document.getElementById('in-principal').value) || 0;
-      const rate = parseFloat(document.getElementById('in-rate').value) || 0;
-      const years = parseInt(document.getElementById('in-tenure').value) || 0;
+  function setSliderFill(el) {
+    const min=parseFloat(el.min), max=parseFloat(el.max), val=parseFloat(el.value);
+    const p=Math.max(0,Math.min(100,((val-min)/(max-min))*100));
+    el.style.background=`linear-gradient(to right,${LOAN[current].swatchColor} ${p}%,#e2e8f0 ${p}%)`;
+  }
 
-      // Labels
-      document.getElementById('lbl-principal').textContent = fmt(P);
-      document.getElementById('lbl-rate').textContent = rate + '%';
-      document.getElementById('lbl-tenure').textContent = years + (years === 1 ? ' Year' : ' Years');
+  function update() {
+    const cfg = LOAN[current];
+    const P  = parseFloat(document.getElementById('in-principal').value)||0;
+    const ar = parseFloat(document.getElementById('in-rate').value)||0;
+    const yr = parseInt(document.getElementById('in-tenure').value)||0;
 
-      if (P <= 0 || rate <= 0 || years <= 0) return;
+    setSliderFill(document.getElementById('sl-principal'));
+    setSliderFill(document.getElementById('sl-rate'));
+    setSliderFill(document.getElementById('sl-tenure'));
 
-      const { emi, yearData } = buildAmortization(P, rate, years);
-      const totalPaid = emi * years * 12;
-      const totalInterest = totalPaid - P;
+    document.getElementById('lbl-principal').textContent = fmt(P);
+    document.getElementById('lbl-rate').textContent      = ar+'%';
+    document.getElementById('lbl-tenure').textContent    = yr+(yr===1?' Year':' Years');
 
-      // Summary
-      document.getElementById('res-emi').textContent = fmt(emi);
-      document.getElementById('res-principal').textContent = fmt(P);
-      document.getElementById('res-interest').textContent = fmt(totalInterest);
-      document.getElementById('res-total').textContent = fmt(totalPaid);
-      document.getElementById('res-tenure').textContent = (years * 12) + ' months';
+    if (!P||!ar||!yr) return;
 
-      // Chart
-      drawPie(P, totalInterest);
-      document.getElementById('leg-principal').textContent = fmt(P) + ' (' + pct(P, totalPaid) + ')';
-      document.getElementById('leg-interest').textContent = fmt(totalInterest) + ' (' + pct(totalInterest, totalPaid) + ')';
+    const {emi, rows} = buildAmort(P, ar, yr);
+    const total = emi*yr*12, interest = total-P;
+    const ppct  = total>0 ? ((P/total)*100).toFixed(1) : 0;
+    const ipct  = total>0 ? ((interest/total)*100).toFixed(1) : 0;
 
-      // Table
-      const tbody = document.getElementById('amort-body');
-      tbody.innerHTML = '';
-      yearData.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${row.year}</td>
-          <td>${fmt(row.openBal)}</td>
-          <td>${fmt(row.yearPrincipal)}</td>
-          <td>${fmt(row.yearInterest)}</td>
-          <td>${fmt(row.yearPrincipal + row.yearInterest)}</td>
-          <td>${fmt(row.closeBal)}</td>
-        `;
-        tbody.appendChild(tr);
+    document.getElementById('res-emi').textContent       = fmt(emi);
+    document.getElementById('res-months').textContent    = yr*12;
+    document.getElementById('res-principal').textContent = fmt(P);
+    document.getElementById('res-interest').textContent  = fmt(interest);
+    document.getElementById('res-total').textContent     = fmt(total);
+    document.getElementById('leg-p').textContent = fmt(P);
+    document.getElementById('leg-i').textContent = fmt(interest);
+    document.getElementById('pct-p').textContent = ppct+'%';
+    document.getElementById('pct-i').textContent = ipct+'%';
+    document.getElementById('bar-p').style.width = ppct+'%';
+    document.getElementById('bar-i').style.width = ipct+'%';
+    document.getElementById('ins-annual').textContent = fmt(emi*12);
+    document.getElementById('ins-daily').textContent  = fmt(total/(yr*365));
+    document.getElementById('ins-ratio').textContent  = P>0 ? '₹'+(interest/P).toFixed(2) : '₹0';
+
+    drawDonut(P, interest, cfg.swatchColor);
+
+    const tbody = document.getElementById('amort-body');
+    tbody.innerHTML='';
+
+    const totalP = rows.reduce((s,r)=>s+r.yP,0);
+    const totalI = rows.reduce((s,r)=>s+r.yI,0);
+    document.getElementById('ts-principal').textContent = fmt(totalP);
+    document.getElementById('ts-interest').textContent  = fmt(totalI);
+    document.getElementById('ts-total').textContent     = fmt(totalP+totalI);
+
+    // Assign real calendar dates to each monthly payment
+    const startMo = parseInt(document.getElementById('start-month').value);
+    const startYr = parseInt(document.getElementById('start-year').value);
+    const allMonths = [];
+    rows.forEach(row => row.monthly.forEach(m => allMonths.push(m)));
+    allMonths.forEach((m, i) => {
+      const d = new Date(startYr, startMo + i);
+      m.realMonth = d.getMonth();
+      m.realYear  = d.getFullYear();
+      m.realName  = MONTHS[d.getMonth()];
+    });
+
+    // Group by Calendar Year (Jan–Dec) or Financial Year (Apr–Mar)
+    const periodMap = new Map();
+    allMonths.forEach(m => {
+      let key, label, badge;
+      if (yearMode === 'fy') {
+        const fyS = m.realMonth >= 3 ? m.realYear : m.realYear - 1;
+        key   = 'fy' + fyS;
+        label = 'FY ' + fyS + '–' + String(fyS + 1).slice(2);
+        badge = "'" + String(fyS + 1).slice(2);
+      } else {
+        key   = 'cy' + m.realYear;
+        label = String(m.realYear);
+        badge = String(m.realYear).slice(2);
+      }
+      if (!periodMap.has(key)) periodMap.set(key, { label, badge, months: [], yP: 0, yI: 0 });
+      const g = periodMap.get(key);
+      g.months.push(m);
+      g.yP += m.pp;
+      g.yI += m.ip;
+    });
+
+    let ri = 0;
+    periodMap.forEach(group => {
+      group.open  = group.months[0].open;
+      group.close = group.months[group.months.length - 1].close;
+      const pPct  = group.yP + group.yI > 0 ? group.yP / (group.yP + group.yI) * 100 : 50;
+      const yr_tr = document.createElement('tr');
+      yr_tr.className = 'year-row';
+      yr_tr.dataset.group = ri;
+      yr_tr.innerHTML =
+        `<td>
+           <div class="yr-cell">
+             <span class="yr-badge" style="background:${cfg.dotGrad}">${group.badge}</span>
+             <div class="yr-info">
+               <span class="yr-label">${group.label}</span>
+               <div class="yr-minibar-wrap">
+                 <div class="yr-minibar-p" style="width:${pPct.toFixed(1)}%;background:${cfg.swatchColor}"></div>
+                 <div class="yr-minibar-i" style="width:${(100-pPct).toFixed(1)}%"></div>
+               </div>
+             </div>
+             <span class="expand-btn"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></span>
+           </div>
+         </td>
+         <td class="col-muted">${fmt(group.open)}</td>
+         <td class="col-principal">${fmt(group.yP)}</td>
+         <td class="col-interest">${fmt(group.yI)}</td>
+         <td class="col-total">${fmt(group.yP + group.yI)}</td>
+         <td class="col-muted">${fmt(group.close)}</td>`;
+      tbody.appendChild(yr_tr);
+
+      group.months.forEach(m => {
+        const m_tr = document.createElement('tr');
+        m_tr.className = 'month-group';
+        m_tr.dataset.group = ri;
+        m_tr.innerHTML =
+          `<td><div class="month-cell">
+             <span class="month-dot"></span>
+             <span class="month-badge" style="background:${cfg.swatchColor}20;color:${cfg.swatchColor}">${m.realName}</span>
+             <span class="month-num-txt">${m.realYear}</span>
+           </div></td>
+           <td>${fmt(m.open)}</td>
+           <td class="col-principal">${fmt(m.pp)}</td>
+           <td class="col-interest">${fmt(m.ip)}</td>
+           <td>${fmt(m.pp + m.ip)}</td>
+           <td>${fmt(m.close)}</td>`;
+        tbody.appendChild(m_tr);
       });
+
+      yr_tr.addEventListener('click', () => {
+        const isOpen = yr_tr.classList.contains('expanded');
+        yr_tr.classList.toggle('expanded', !isOpen);
+        yr_tr.cells[0].style.borderLeftColor = !isOpen ? cfg.swatchColor : '';
+        tbody.querySelectorAll(`tr.month-group[data-group="${yr_tr.dataset.group}"]`).forEach(r => r.classList.toggle('visible', !isOpen));
+      });
+      ri++;
+    });
+
+    // Grand total row
+    const tot_tr = document.createElement('tr');
+    tot_tr.className = 'total-row';
+    tot_tr.innerHTML =
+      `<td><span class="total-label">Grand Total</span></td>
+       <td>—</td>
+       <td class="col-principal">${fmt(totalP)}</td>
+       <td class="col-interest">${fmt(totalI)}</td>
+       <td>${fmt(totalP+totalI)}</td>
+       <td>—</td>`;
+    tbody.appendChild(tot_tr);
+  }
+
+  function bindPair(slId, inId) {
+    const sl = document.getElementById(slId), inp = document.getElementById(inId);
+    sl.addEventListener('input', () => { inp.value = sl.value; update(); });
+    function onInputChange() {
+      const val = parseFloat(inp.value);
+      if (!isNaN(val)) sl.value = Math.max(parseFloat(sl.min), Math.min(parseFloat(sl.max), val));
+      update();
     }
+    inp.addEventListener('input',  onInputChange);
+    inp.addEventListener('change', onInputChange);
+  }
 
-    // Sync sliders & number inputs
-    function bindPair(sliderId, inputId) {
-      const slider = document.getElementById(sliderId);
-      const input = document.getElementById(inputId);
-      slider.addEventListener('input', () => { input.value = slider.value; update(); });
-      input.addEventListener('input', () => { slider.value = input.value; update(); });
-    }
+  bindPair('sl-principal','in-principal');
+  bindPair('sl-rate',     'in-rate');
+  bindPair('sl-tenure',   'in-tenure');
 
-    bindPair('sl-principal', 'in-principal');
-    bindPair('sl-rate', 'in-rate');
-    bindPair('sl-tenure', 'in-tenure');
+  function switchLoan(type) {
+    if (current===type) return;
+    current = type;
+    const cfg = LOAN[type];
 
-    // Initial render
+    document.querySelectorAll('.loan-type-card').forEach(c => c.classList.toggle('active', c.dataset.type===type));
+
+    // Title icon + text
+    const titleIcon = document.querySelector('.title-icon');
+    titleIcon.id = cfg.dotId;
+    titleIcon.style.background = cfg.dotGrad;
+    document.getElementById('amort-head-icon').style.background = cfg.dotGrad;
+    titleIcon.innerHTML = cfg.dotIcon;
+    document.getElementById('calc-panel-title').textContent = cfg.title;
+
+    // Slider + input colors
+    ['sl-principal','sl-rate','sl-tenure'].forEach(id => document.getElementById(id).className = cfg.color);
+    ['in-principal','in-rate','in-tenure'].forEach(id => {
+      document.getElementById(id).parentElement.className = 'field-input '+cfg.color;
+    });
+
+    // Value badge color
+    ['lbl-principal','lbl-rate','lbl-tenure'].forEach(id => {
+      document.getElementById(id).className = 'field-val '+cfg.valClass;
+    });
+
+    // EMI card + chart
+    document.getElementById('emi-card').className = 'emi-card '+cfg.card;
+    document.getElementById('bar-p').className = 'bar-fill '+cfg.barClass;
+    document.getElementById('swatch-p').style.background = cfg.swatchColor;
+
+    // Reset values
+    const inP=document.getElementById('in-principal'), slP=document.getElementById('sl-principal');
+    inP.value=cfg.pDef; slP.min=cfg.pMin; slP.max=cfg.pMax; slP.step=cfg.pStep; slP.value=cfg.pDef;
+    inP.min=cfg.pMin; inP.max=cfg.pMax; inP.step=cfg.pStep;
+
+    const inR=document.getElementById('in-rate'), slR=document.getElementById('sl-rate');
+    inR.value=cfg.rDef; slR.min=cfg.rMin; slR.max=cfg.rMax; slR.step=cfg.rStep; slR.value=cfg.rDef;
+    inR.min=cfg.rMin; inR.max=cfg.rMax; inR.step=cfg.rStep;
+
+    const inT=document.getElementById('in-tenure'), slT=document.getElementById('sl-tenure');
+    inT.value=cfg.tDef; slT.min=cfg.tMin; slT.max=cfg.tMax; slT.step=cfg.tStep; slT.value=cfg.tDef;
+    inT.min=cfg.tMin; inT.max=cfg.tMax; inT.step=cfg.tStep;
+
     update();
-  </script>
+  }
+
+  document.querySelectorAll('.loan-type-card').forEach(card => {
+    card.addEventListener('click', () => switchLoan(card.dataset.type));
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!open) item.classList.add('open');
+    });
+  });
+
+  // Amortization controls
+  document.getElementById('start-month').addEventListener('change', update);
+  document.getElementById('start-year').addEventListener('change', update);
+  document.getElementById('start-year').addEventListener('input', update);
+  document.querySelectorAll('.act-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      yearMode = btn.dataset.mode;
+      document.querySelectorAll('.act-btn').forEach(b => b.classList.toggle('act-active', b.dataset.mode === yearMode));
+      update();
+    });
+  });
+
+  // Default start date: next calendar month from today
+  const _d = new Date();
+  const _n = new Date(_d.getFullYear(), _d.getMonth() + 1);
+  document.getElementById('start-month').value = _n.getMonth();
+  document.getElementById('start-year').value  = _n.getFullYear();
+
+  // ── Download / Share ────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.querySelector('span').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function downloadPDF() {
+    const cfg = LOAN[current];
+    const P  = parseFloat(document.getElementById('in-principal').value)||0;
+    const ar = parseFloat(document.getElementById('in-rate').value)||0;
+    const yr = parseInt(document.getElementById('in-tenure').value)||0;
+    const emi = parseFloat(document.getElementById('res-emi').textContent.replace(/[^\d.]/g,''))||0;
+    document.getElementById('ph-title').textContent = cfg.title + ' — EMI Schedule';
+    document.getElementById('ph-params').innerHTML =
+      `<div>Loan Amount: <span>${fmt(P)}</span></div>
+       <div>Interest Rate: <span>${ar}% p.a.</span></div>
+       <div>Tenure: <span>${yr} Years</span></div>
+       <div>Monthly EMI: <span>${document.getElementById('res-emi').textContent}</span></div>`;
+    window.print();
+  }
+
+  function downloadExcel() {
+    const cfg = LOAN[current];
+    const P  = parseFloat(document.getElementById('in-principal').value)||0;
+    const ar = parseFloat(document.getElementById('in-rate').value)||0;
+    const yr = parseInt(document.getElementById('in-tenure').value)||0;
+    const startMo = parseInt(document.getElementById('start-month').value);
+    const startYr = parseInt(document.getElementById('start-year').value);
+    const {rows} = buildAmort(P, ar, yr);
+
+    const allMonths = [];
+    rows.forEach(row => row.monthly.forEach(m => allMonths.push(m)));
+    allMonths.forEach((m, i) => {
+      const d = new Date(startYr, startMo + i);
+      m.realName = MONTHS[d.getMonth()]; m.realYear = d.getFullYear();
+    });
+
+    // Build sheet rows
+    const emiText = document.getElementById('res-emi').textContent;
+    const wsData = [
+      [cfg.title + ' — EMI Schedule'],
+      [],
+      ['Loan Amount', Math.round(P), 'Interest Rate', ar + '% p.a.', 'Tenure', yr + ' Years', 'Monthly EMI', emiText],
+      [],
+      ['Month', 'Year', 'Opening Balance (₹)', 'Principal Paid (₹)', 'Interest Paid (₹)', 'EMI (₹)', 'Closing Balance (₹)']
+    ];
+    allMonths.forEach(m => {
+      wsData.push([m.realName, m.realYear, Math.round(m.open), Math.round(m.pp), Math.round(m.ip), Math.round(m.pp + m.ip), Math.round(m.close)]);
+    });
+    // Totals row
+    const tP = allMonths.reduce((s,m)=>s+m.pp,0);
+    const tI = allMonths.reduce((s,m)=>s+m.ip,0);
+    wsData.push(['Grand Total', '', '', Math.round(tP), Math.round(tI), Math.round(tP+tI), '']);
+
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    // Column widths
+    ws['!cols'] = [{wch:12},{wch:8},{wch:22},{wch:20},{wch:18},{wch:14},{wch:22}];
+
+    // Merge title cell across all 7 columns
+    ws['!merges'] = [{s:{r:0,c:0}, e:{r:0,c:6}}];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'EMI Schedule');
+    XLSX.writeFile(wb, 'EMI_Schedule.xlsx');
+    showToast('Excel file downloaded!');
+  }
+
+  function shareCalc() {
+    const params = new URLSearchParams({
+      type: current,
+      p:  document.getElementById('in-principal').value,
+      r:  document.getElementById('in-rate').value,
+      t:  document.getElementById('in-tenure').value,
+      sm: document.getElementById('start-month').value,
+      sy: document.getElementById('start-year').value,
+      ym: yearMode
+    });
+    const url = location.origin + location.pathname + '?' + params;
+    if (navigator.share) {
+      navigator.share({title: LOAN[current].title, text: 'Check out my EMI calculation', url});
+    } else {
+      navigator.clipboard.writeText(url).then(() => showToast('Link copied to clipboard!'))
+        .catch(() => { prompt('Copy this link:', url); });
+    }
+  }
+
+  // Read URL params on load (for shared links)
+  (function() {
+    const q = new URLSearchParams(location.search);
+    if (!q.has('p')) return;
+    const type = q.get('type') || 'home';
+    if (type !== current) switchLoan(type);
+    if (q.has('p'))  { document.getElementById('in-principal').value = q.get('p'); document.getElementById('sl-principal').value = q.get('p'); }
+    if (q.has('r'))  { document.getElementById('in-rate').value = q.get('r'); document.getElementById('sl-rate').value = q.get('r'); }
+    if (q.has('t'))  { document.getElementById('in-tenure').value = q.get('t'); document.getElementById('sl-tenure').value = q.get('t'); }
+    if (q.has('sm')) document.getElementById('start-month').value = q.get('sm');
+    if (q.has('sy')) document.getElementById('start-year').value  = q.get('sy');
+    if (q.has('ym')) {
+      yearMode = q.get('ym');
+      document.querySelectorAll('.act-btn').forEach(b => b.classList.toggle('act-active', b.dataset.mode === yearMode));
+    }
+    update();
+  })();
+
+  update();
+</script>
+
+<div id="toast" class="toast">
+  <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+  <span></span>
+</div>
 </body>
 </html>
